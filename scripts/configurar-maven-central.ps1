@@ -12,7 +12,7 @@
 # Para varios repos a la vez:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\configurar-maven-central.ps1 -Repos repo-uno,repo-dos
 #
-# Versión 5.0
+# Versión 5.1
 
 param(
     [string[]]$Repos,
@@ -30,7 +30,7 @@ trap {
     Write-Host 'Corrige lo que dice arriba y vuelve a correr el script: lo que ya se haya guardado se reemplaza.'
     break
 }
-Write-Host 'configurar-maven-central v5.0' -ForegroundColor DarkGray
+Write-Host 'configurar-maven-central v5.1' -ForegroundColor DarkGray
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $secretNames = @('MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD', 'GPG_PRIVATE_KEY', 'GPG_PASSPHRASE')
@@ -84,7 +84,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 $owner = if ($Owner) { $Owner } else { (& $gh api user --jq .login 2>$null | Out-String).Trim() }
 if (-not $owner) { throw 'No pude saber tu usuario de GitHub. Pásalo con -Owner tu-usuario.' }
-$repos = @($Repos | Where-Object { $_ })
+# With -File, PowerShell passes 'a,b,c' as one string: split it here.
+$repos = @($Repos | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
 if ($repos.Count -eq 0) {
     $here = (& $gh repo view --json name --jq .name 2>$null | Out-String).Trim()
     $answer = Read-Host "Repo donde guardar los secrets (Enter para '$here')"
