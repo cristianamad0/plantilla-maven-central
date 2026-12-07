@@ -103,6 +103,8 @@ gh secret list                                      # deben salir los 4
 3. Cuando el workflow termine en verde, entra a central.sonatype.com → **Deployments**. Tu versión aparece como **VALIDATED**. Revísala y pulsa **Publish**.
 4. En unos minutos queda en Maven Central. La búsqueda de central.sonatype.com y el badge del README pueden tardar hasta un par de horas en mostrarla.
 
+Si el workflow **Release** no arranca al crear el release (a veces GitHub no lo dispara), ve a **Actions → Release → Run workflow**, elige la etiqueta en *Use workflow from* y dale **Run workflow**.
+
 Si prefieres que se publique sin el paso manual, cambia `central.autoPublish` a `true` en `pom.xml`.
 
 **Una versión publicada no se puede borrar ni reemplazar.** Si algo sale mal, corrige y publica la siguiente (`0.1.1`).
