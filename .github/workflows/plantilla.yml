@@ -1,0 +1,42 @@
+name: Plantilla
+
+# Only in the template: checks that the initializer turns it into a library that builds,
+# with the same checks as a release. Inicializar.java deletes this file in your repo.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  initialize-and-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ['17', '21']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: The template itself builds
+        run: mvn -B -Prelease -Dgpg.skip verify
+      - name: Initialize a copy as someone else's library
+        run: |
+          cp -r . /tmp/copia && cd /tmp/copia && rm -rf target
+          git remote set-url origin https://github.com/Ana-Dev/fechas-utiles.git
+          java Inicializar.java --nombre "Ana Pérez" --descripcion "Utilidades de fechas." --si
+          test ! -e Inicializar.java && test ! -e .plantilla && test ! -e .github/workflows/plantilla.yml
+          grep -q '<groupId>io.github.ana-dev</groupId>' pom.xml
+          grep -q '<artifactId>fechas-utiles</artifactId>' pom.xml
+          grep -q 'Ana Pérez' pom.xml LICENSE
+          test -f src/main/java/io/github/anadev/fechasutiles/Saludo.java
+          test -f src/test/java/io/github/anadev/fechasutiles/SaludoTest.java
+          ! grep -rIl --exclude-dir=.git --exclude-dir=target -e 'tu-usuario' -e 'mi-libreria' -e 'tuusuario' -e 'Tu Nombre' .
+      - name: The initialized library builds
+        working-directory: /tmp/copia
+        run: mvn -B -Prelease -Dgpg.skip verify
