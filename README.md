@@ -12,6 +12,7 @@ Es la misma estructura con la que se publicaron [festivos-colombia](https://gith
 - **CI** con Java 17 y 21 que corre las pruebas y el mismo chequeo de Javadoc que el release, para que no falle al publicar.
 - **Release** al crear una etiqueta `vX.Y.Z`: revisa que coincida con el `pom.xml`, firma y sube. Tú confirmas con un clic en central.sonatype.com.
 - **Dependabot** con un solo pull request al mes por ecosistema.
+- **CodeQL** en cada pull request y cada semana, acciones fijadas por SHA y un `SECURITY.md` para que te reporten vulnerabilidades en privado.
 - `Inicializar.java`: pone tu usuario, librería, paquete y nombre en todos los archivos con un comando, sin instalar nada aparte del JDK.
 - `scripts/configurar-maven-central.ps1`: crea o reutiliza tu llave GPG, la publica, prueba tu token de Sonatype y guarda los 4 secrets sin mostrarlos en pantalla.
 - [PUBLICAR.md](PUBLICAR.md): la guía paso a paso, con los errores más comunes y cómo resolverlos.
